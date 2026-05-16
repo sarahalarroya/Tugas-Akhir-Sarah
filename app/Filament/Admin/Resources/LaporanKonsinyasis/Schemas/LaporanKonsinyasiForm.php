@@ -28,7 +28,11 @@ class LaporanKonsinyasiForm
                 ->relationship(
                     'penjualanKonsinyasi',
                     'no_konsinyasi',
-                    fn ($query) => $query->whereIn('status', ['BELUM TERJUAL', 'SEBAGIAN TERJUAL'])
+                    fn ($query, $record) => $query->whereIn('status', ['BELUM TERJUAL', 'SEBAGIAN TERJUAL'])
+                        ->when(
+                            $record?->penjualan_konsinyasi_id,
+                            fn ($q) => $q->orWhere('id', $record->penjualan_konsinyasi_id)
+                        )
                 )
                 ->searchable()
                 ->required()
@@ -37,7 +41,7 @@ class LaporanKonsinyasiForm
             TextInput::make('no_po_mitra')
                 ->label('No PO Mitra'),
 
-            // 1. Tanggal laporan diisi dulu: antara tanggal_kirim dan jatuh_tempo
+            // 1. Tanggal laporan: minimal tanggal_kirim, tanpa batas atas
             DatePicker::make('tanggal_laporan')
                 ->label('Tanggal Laporan')
                 ->default(now())
@@ -46,19 +50,6 @@ class LaporanKonsinyasiForm
                 ->minDate(function (Get $get) {
                     $penjualan = PenjualanKonsinyasi::find($get('penjualan_konsinyasi_id'));
                     return $penjualan?->tanggal_kirim;
-                })
-                ->maxDate(function (Get $get) {
-                    $penjualan = PenjualanKonsinyasi::find($get('penjualan_konsinyasi_id'));
-                    return $penjualan?->jatuh_tempo;
-                })
-                ->helperText(function (Get $get) {
-                    $penjualan = PenjualanKonsinyasi::find($get('penjualan_konsinyasi_id'));
-                    if (! $penjualan?->tanggal_kirim || ! $penjualan?->jatuh_tempo) return null;
-
-                    $awal  = \Carbon\Carbon::parse($penjualan->tanggal_kirim)->translatedFormat('d M Y');
-                    $akhir = \Carbon\Carbon::parse($penjualan->jatuh_tempo)->translatedFormat('d M Y');
-
-                    return "Rentang: {$awal} s/d {$akhir}";
                 }),
 
             // 2. Periode awal: min tanggal_kirim, max tanggal_laporan

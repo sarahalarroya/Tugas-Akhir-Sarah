@@ -76,7 +76,50 @@ class PenjualanKonsinyasiForm
                                         ? "{$mitra->namaMitra} — " . ucfirst($mitra->jenisMitra)
                                         : null;
                                 })
-                                ->required(),
+                                ->required()
+                                ->live()
+                                ->rule(function () {
+                                    return function (string $attribute, $value, \Closure $fail) {
+                                        $mitra = Mitra::where('kode_mitra', $value)->first();
+                                        if ($mitra && $mitra->sisa_limit_piutang <= 0) {
+                                            $fail("Limit piutang mitra telah melebihi batas. Sisa limit: Rp " . number_format($mitra->sisa_limit_piutang, 0, ',', '.'));
+                                        }
+                                    };
+                                }),
+
+                            Placeholder::make('info_limit_piutang')
+                                ->label('Informasi Limit Piutang')
+                                ->content(function (Get $get) {
+                                    $kode_mitra = $get('kode_mitra');
+                                    if (! $kode_mitra) {
+                                        return 'Pilih mitra terlebih dahulu';
+                                    }
+
+                                    $mitra = Mitra::where('kode_mitra', $kode_mitra)->first();
+                                    if (! $mitra) {
+                                        return '-';
+                                    }
+
+                                    $limit = $mitra->limit_piutang;
+                                    $aktif = $mitra->piutang_aktif_konsinyasi;
+                                    $sisa = $mitra->sisa_limit_piutang;
+
+                                    $color = 'green';
+                                    if ($sisa <= 0) {
+                                        $color = 'red';
+                                    } elseif ($sisa <= ($limit * 0.2)) {
+                                        $color = 'orange';
+                                    }
+
+                                    return new \Illuminate\Support\HtmlString("
+                                        <div style='display: flex; flex-direction: column; gap: 4px;'>
+                                            <div>Limit Piutang: <strong>Rp " . number_format($limit, 0, ',', '.') . "</strong></div>
+                                            <div>Total Utang Aktif: <strong>Rp " . number_format($aktif, 0, ',', '.') . "</strong></div>
+                                            <div style='color: {$color}; font-weight: bold;'>Sisa Limit: Rp " . number_format($sisa, 0, ',', '.') . "</div>
+                                        </div>
+                                    ");
+                                })
+                                ->columnSpanFull(),
 
                             TextInput::make('term')
                                 ->label('Term (Hari)')

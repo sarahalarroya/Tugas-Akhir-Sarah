@@ -35,19 +35,6 @@ class BarangsTable
 
                 TextColumn::make('satuan')
                     ->label('Satuan'),
-
-                TextColumn::make('harga')
-                    ->label('Harga')
-                    ->getStateUsing(function ($record) {
-                    if ($record->hargaBarang->isEmpty()) {
-                        return '-';
-                    }
-
-                    return $record->hargaBarang->map(function ($item) {
-                        return ucfirst($item->jenis_mitra) . ': Rp ' . number_format($item->harga, 0, ',', '.');
-                    })->implode("\n");
-                })
-                ->wrap(),
     
                 TextColumn::make('stok_awal')
                     ->label('Stok Awal'),

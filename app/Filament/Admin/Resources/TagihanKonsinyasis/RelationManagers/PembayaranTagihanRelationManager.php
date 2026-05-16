@@ -15,7 +15,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\FileUpload;
-use Illuminate\Validation\ValidationException;
 use Filament\Forms\Components\Placeholder;
 use Filament\Schemas\Components\Grid;
 
@@ -51,20 +50,6 @@ class PembayaranTagihanRelationManager extends RelationManager
                     }
 
                     return 'Maksimal pembayaran: Rp ' . number_format($sisa, 0, ',', '.');
-                })
-                ->rule(function () {
-                    return function ($attribute, $value, $fail) {
-                        $tagihan = $this->ownerRecord;
-                        $sisa = (int) $tagihan->total_tagihan - (int) $tagihan->total_terbayar;
-
-                        if ((int) $value <= 0) {
-                            $fail('Jumlah bayar harus lebih dari 0.');
-                        }
-
-                        if ((int) $value > $sisa) {
-                            $fail('Jumlah bayar melebihi sisa tagihan.');
-                        }
-                    };
                 }),
 
             Select::make('metode_bayar')
@@ -115,15 +100,11 @@ class PembayaranTagihanRelationManager extends RelationManager
                         $sisa = (int) $tagihan->total_tagihan - (int) $tagihan->total_terbayar;
 
                         if ((int) $data['jumlah_bayar'] <= 0) {
-                            throw ValidationException::withMessages([
-                                'jumlah_bayar' => 'Jumlah bayar harus lebih dari 0.',
-                            ]);
+                            return;
                         }
 
                         if ((int) $data['jumlah_bayar'] > $sisa) {
-                            throw ValidationException::withMessages([
-                                'jumlah_bayar' => 'Jumlah bayar melebihi sisa tagihan.',
-                            ]);
+                            return;
                         }
 
                         $this->getRelationship()->create($data);

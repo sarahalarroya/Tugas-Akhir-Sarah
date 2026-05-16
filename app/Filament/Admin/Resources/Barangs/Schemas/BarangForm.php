@@ -4,8 +4,6 @@ namespace App\Filament\Admin\Resources\Barangs\Schemas;
 
 use App\Models\Barang;
 use App\Models\Kategori;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -53,34 +51,8 @@ class BarangForm
                             ->minValue(0)
                             ->required(),
                     ])
-                    ->columns(2),
-
-                Section::make('Harga per Jenis Mitra')
-                    ->schema([
-                        Repeater::make('hargaBarang')
-                            ->relationship('hargaBarang')
-                            ->label('Harga Barang')
-                            ->schema([
-                                Select::make('jenis_mitra')
-                                    ->label('Tipe Harga')
-                                    ->options([
-                                        'agen' => 'Agen',
-                                        'reseller' => 'Reseller',
-                                        'konsinyasi' => 'Konsinyasi',
-                                        'umum' => 'Umum',
-                                    ])
-                                    ->required(),
-
-                                TextInput::make('harga')
-                                    ->label('Harga')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->required(),
-                            ])
-                            ->columns(2)
-                            ->defaultItems(0)
-                            ->addActionLabel('Tambah Harga'),
-                    ]),
+                    ->columns(2)
+                    ->columnSpanFull(),
             ]);
     }
 }

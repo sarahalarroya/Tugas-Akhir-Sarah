@@ -85,8 +85,8 @@ class LaporanKonsinyasi extends Model
         static::created(function ($laporan) {
             $laporan->tagihan()->create([
                 'no_tagihan'      => \App\Models\TagihanKonsinyasi::generateNo(),
-                'tanggal_tagihan' => now(),
-                'jatuh_tempo'     => now()->addDays(30),
+                'tanggal_tagihan' => $laporan->tanggal_laporan ?? now(),
+                'jatuh_tempo'     => null,
                 'total_tagihan'   => 0,
                 'total_terbayar'  => 0,
                 'sisa_tagihan'    => 0,

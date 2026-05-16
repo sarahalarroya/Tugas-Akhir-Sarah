@@ -21,7 +21,6 @@ class Barang extends Model
         'rasa',
         'satuan',
         'stok_awal',
-        'harga_barang',
         'stok',
         'foto',
     ];
@@ -44,16 +43,6 @@ class Barang extends Model
         $no = (int) substr($kode, -3) + 1;
 
         return 'AB' . str_pad($no, 3, '0', STR_PAD_LEFT);
-    }
-
-    public function setHargaBarangAttribute($value)
-    {
-        if ($value === null || $value === '') {
-            $this->attributes['harga_barang'] = 0;
-            return;
-        }
-
-        $this->attributes['harga_barang'] = (int) str_replace(['.', ','], '', $value);
     }
 
     public function kategori(): BelongsTo
